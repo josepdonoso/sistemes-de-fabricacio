@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atles Visual i Simulador ETSEIB — Sistemes de Fabricació</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dde3ec;
+      --text: #162032;
+      --text-muted: #5a677d;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --yellow: #d97706;
+      --yellow-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 295px;
+      flex-shrink: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .sidebar-header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .sidebar-header .subtitle {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .global-stats {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .stat-pill strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .nav-section {
+      padding: 14px 12px 6px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .nav-list {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .nav-item:hover:not(:disabled) {
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    .nav-item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .nav-item .nav-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: block;
+    }
+    .nav-item .nav-meta {
+      font-size: 0.74rem;
+      opacity: 0.82;
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-footer button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sidebar-footer button:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+    .page-header .topics-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: #334155;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-recall { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .btn-recall:hover:not(:disabled) { background: #6d28d9; }
+    .btn-recall.active { background: #4c1d95; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25); }
+    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+    /* Diagram selector */
+    .diagram-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .diagram-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .diagram-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .dot.red { background: var(--red); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.green { background: var(--green); }
+
+    /* SVG Stage & Occlusion */
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .svg-viewport {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 16px;
+      text-align: center;
+      min-height: 320px;
+    }
+    .svg-inner {
+      display: inline-block;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      max-width: 100%;
+    }
+    .svg-inner svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Active Recall Occlusion */
+    .occlude-active .occlude-label {
+      filter: blur(8px);
+      opacity: 0.12;
+      cursor: pointer;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+      user-select: none;
+    }
+    .occlude-active .occlude-label:hover {
+      opacity: 0.35;
+    }
+    .occlude-active .occlude-label.revealed {
+      filter: none;
+      opacity: 1;
+    }
+
+    .recall-hint {
+      font-size: 0.8rem;
+      color: #6d28d9;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+    .recall-hint.visible { display: block; }
+
+    /* Semàfor buttons */
+    .sem-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sem-btn.red.active { background: var(--red); color: #fff; border-color: var(--red); }
+    .sem-btn.yellow.active { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+    .sem-btn.green.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+    /* Key points & Exam traps */
+    .keypoints-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+    .keypoints-list li { margin-bottom: 6px; font-size: 0.92rem; }
+
+    details.traps-box {
+      margin-top: 16px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    details.traps-box summary {
+      font-weight: 700;
+      color: #991b1b;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .trap-item {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #fca5a5;
+      font-size: 0.88rem;
+    }
+    .trap-item .trap-q { color: #b91c1c; font-weight: 600; }
+    .trap-item .trap-a { color: #166534; margin-top: 3px; }
+
+    /* Quiz Config & Runner */
+    .quiz-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+      font-family: inherit;
+    }
+
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      background: #0f172a;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .q-type-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .q-type-tag.falsa { background: #fee2e2; color: #991b1b; }
+    .q-type-tag.quantes { background: #fef3c7; color: #92400e; }
+    .q-type-tag.visual { background: #ede9fe; color: #5b21b6; }
+
+    .q-stem {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 14px 0 18px;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--text);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.12s ease;
+    }
+    .option-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+    .option-letter {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 22px;
+    }
+
+    .quiz-nav-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 18px 0;
+    }
+    .q-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25); }
+    .q-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .q-dot.blank { background: #f1f5f9; color: #64748b; }
+
+    /* Results */
+    .score-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .score-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      text-align: center;
+    }
+    .score-box .val { font-size: 1.5rem; font-weight: 800; display: block; }
+    .score-box .lbl { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .score-box.main-score { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .score-box.main-score .lbl { color: #94a3b8; }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 15px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .review-item.ok { border-left: 5px solid var(--green); }
+    .review-item.err { border-left: 5px solid var(--red); }
+    .review-item.blk { border-left: 5px solid #94a3b8; }
+
+    .review-exp {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+    }
+
+    /* Empty / Dashboard */
+    .empty-hero {
+      text-align: center;
+      padding: 36px 20px;
+    }
+    .empty-hero h2 { margin-top: 0; }
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.86em;
+    }
+
+    .sem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .sem-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Atles Visual SF — ETSEIB</h1>
+        <div class="subtitle">Sistemes de Fabricació · 60% Teoria</div>
+        <div class="global-stats">
+          <div class="stat-pill"><strong id="stat-diagrams">0</strong>Diagrames SVG</div>
+          <div class="stat-pill"><strong id="stat-questions">0 / 500</strong>Preguntes</div>
+        </div>
+      </div>
+
+      <div class="nav-section">Mòduls del Temari</div>
+      <div class="nav-list" id="nav-modules"></div>
+
+      <div class="nav-section">Entrenament Global</div>
+      <div class="nav-list">
+        <button class="nav-item" id="nav-global-quiz">
+          <span class="nav-title">Simulacre Final Global</span>
+          <span class="nav-meta"><span>Barreja tots els mòduls</span><span id="meta-global-q">0 preg.</span></span>
+        </button>
+        <button class="nav-item" id="nav-dashboard">
+          <span class="nav-title">Semàfor i Banc d'Errors</span>
+          <span class="nav-meta"><span>Repàs quirúrgic</span><span id="meta-errors">0 errors</span></span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-export-progress">Exportar progrés (JSON)</button>
+        <button id="btn-import-progress">Importar progrés (JSON)</button>
+        <input type="file" id="import-file-input" accept=".json" style="display:none" />
+        <button id="btn-reset-progress" style="color:#fca5a5;">Reiniciar semàfor i errors</button>
+      </div>
+    </aside>
+
+    <main class="main" id="main-view"></main>
+  </div>
+
+  <!-- Inicialització del contracte de dades abans de carregar mòduls -->
+  <script>
+    window.SF_MODULES = window.SF_MODULES || [];
+    window.SF_EXTRA_QUESTIONS = window.SF_EXTRA_QUESTIONS || {};
+  </script>
+
+  <!-- Càrrega modular anti-CORS (els fitxers que encara no existeixin s'ignoren silenciosament) -->
+  <script src="mod1_visual.js" onerror="this.remove()"></script>
+  <script src="mod1_q1.js" onerror="this.remove()"></script>
+  <script src="mod1_q2.js" onerror="this.remove()"></script>
+  <script src="mod1_q3.js" onerror="this.remove()"></script>
+  <script src="mod1_q4.js" onerror="this.remove()"></script>
+
+  <script src="mod2_visual.js" onerror="this.remove()"></script>
+  <script src="mod2_q1.js" onerror="this.remove()"></script>
+  <script src="mod2_q2.js" onerror="this.remove()"></script>
+  <script src="mod2_q3.js" onerror="this.remove()"></script>
+  <script src="mod2_q4.js" onerror="this.remove()"></script>
+
+  <script src="mod3_visual.js" onerror="this.remove()"></script>
+  <script src="mod3_q1.js" onerror="this.remove()"></script>
+  <script src="mod3_q2.js" onerror="this.remove()"></script>
+  <script src="mod3_q3.js" onerror="this.remove()"></script>
+  <script src="mod3_q4.js" onerror="this.remove()"></script>
+
+  <script src="mod4_visual.js" onerror="this.remove()"></script>
+  <script src="mod4_q1.js" onerror="this.remove()"></script>
+  <script src="mod4_q2.js" onerror="this.remove()"></script>
+  <script src="mod4_q3.js" onerror="this.remove()"></script>
+  <script src="mod4_q4.js" onerror="this.remove()"></script>
+
+  <script src="mod5_visual.js" onerror="this.remove()"></script>
+  <script src="mod5_q1.js" onerror="this.remove()"></script>
+  <script src="mod5_q2.js" onerror="this.remove()"></script>
+  <script src="mod5_q3.js" onerror="this.remove()"></script>
+  <script src="mod5_q4.js" onerror="this.remove()"></script>
+
+  <!-- Motor principal de l'aplicació -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "sf_etseib_atlas_state_v1";
+      const EXPECTED_MODULES = [
+        { id: "mod1", label: "Mòdul 1 · T1–T2 Intro i Metrologia" },
+        { id: "mod2", label: "Mòdul 2 · T3A Eines i Tornejament" },
+        { id: "mod3", label: "Mòdul 3 · T3B Fresat, Trepat i Rectificat" },
+        { id: "mod4", label: "Mòdul 4 · T4–T5 Fosa i Sinterització" },
+        { id: "mod5", label: "Mòdul 5 · T6–T8 Deformació, Plàstics i 3D" }
+      ];
+
+      let state = loadState();
+      let modules = [];
+      let diagramMap = {};
+      let allQuestions = [];
+
+      let currentView = { type: "empty", moduleId: null, subtab: "atlas", diagramId: null };
+      let occludeMode = false;
+      let zoomLevel = 1;
+
+      let activeQuiz = null;
+      let quizTimerInterval = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              semaphore: parsed.semaphore || {},
+              seen: parsed.seen || {},
+              failed: parsed.failed || {}
+            };
+          }
+        } catch (e) {}
+        return { semaphore: {}, seen: {}, failed: {} };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        updateSidebarStats();
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function initData() {
+        const modById = {};
+        (window.SF_MODULES || []).forEach(m => {
+          if (!m || !m.id) return;
+          if (!modById[m.id]) {
+            modById[m.id] = {
+              id: m.id,
+              title: m.title || m.id,
+              topics: m.topics || "",
+              diagrams: Array.isArray(m.diagrams) ? [...m.diagrams] : [],
+              questions: Array.isArray(m.questions) ? [...m.questions] : []
+            };
+          }
+        });
+
+        // Fusionar SF_EXTRA_QUESTIONS (q1..q4)
+        const extras = window.SF_EXTRA_QUESTIONS || {};
+        Object.keys(extras).forEach(modId => {
+          const list = extras[modId];
+          if (!Array.isArray(list)) return;
+          if (!modById[modId]) {
+            const expected = EXPECTED_MODULES.find(e => e.id === modId);
+            modById[modId] = {
+              id: modId,
+              title: expected ? expected.label : modId,
+              topics: modId.toUpperCase(),
+              diagrams: [],
+              questions: []
+            };
+          }
+          modById[modId].questions = modById[modId].questions.concat(list);
+        });
+
+        // Ordenar i deduplicar preguntes per id
+        modules = Object.values(modById).sort((a, b) => a.id.localeCompare(b.id));
+        diagramMap = {};
+        allQuestions = [];
+
+        modules.forEach(mod => {
+          const seenIds = new Set();
+          const uniqueQ = [];
+          mod.questions.forEach((q, idx) => {
+            if (!q || !q.stem) return;
+            const qid = q.id || (mod.id + "_q_auto_" + idx);
+            if (!seenIds.has(qid)) {
+              seenIds.add(qid);
+              const normalized = {
+                id: qid,
+                moduleId: mod.id,
+                moduleTitle: mod.title,
+                subtopic: q.subtopic || "General",
+                type: (q.type || "certa").toLowerCase(),
+                diagramRef: q.diagramRef || null,
+                stem: q.stem,
+                options: Array.isArray(q.options) ? q.options : [],
+                correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
+                explanation: q.explanation || ""
+              };
+              uniqueQ.push(normalized);
+              allQuestions.push(normalized);
+            }
+          });
+          mod.questions = uniqueQ;
+          mod.diagrams.forEach(d => {
+            if (d && d.id) {
+              diagramMap[d.id] = { ...d, moduleId: mod.id, moduleTitle: mod.title };
+            }
+          });
+        });
+      }
+
+      function updateSidebarStats() {
+        const totalDiagrams = Object.keys(diagramMap).length;
+        const totalQ = allQuestions.length;
+        const failedCount = Object.keys(state.failed).filter(id => allQuestions.some(q => q.id === id)).length;
+
+        document.getElementById("stat-diagrams").textContent = totalDiagrams;
+        document.getElementById("stat-questions").textContent = totalQ + " / 500";
+        document.getElementById("meta-global-q").textContent = totalQ + " preg.";
+        document.getElementById("meta-errors").textContent = failedCount + " errors";
+      }
+
+      function renderSidebar() {
+        const nav = document.getElementById("nav-modules");
+        nav.innerHTML = "";
+
+        EXPECTED_MODULES.forEach(exp => {
+          const loaded = modules.find(m => m.id === exp.id);
+          const btn = document.createElement("button");
+          btn.className = "nav-item" + (currentView.type === "module" && currentView.moduleId === exp.id ? " active" : "");
+
+          if (loaded) {
+            btn.innerHTML = `
+              <span class="nav-title">${escapeHtml(loaded.title)}</span>
+              <span class="nav-meta">
+                <span>${loaded.diagrams.length} SVG · ${loaded.questions.length}/100 preg.</span>
+              </span>
+            `;
+            btn.onclick = () => {
+              stopTimer();
+              activeQuiz = null;
+              currentView = {
+                type: "module",
+                moduleId: loaded.id,
+                subtab: loaded.diagrams.length > 0 ? "atlas" : "quiz",
+                diagramId: loaded.diagrams[0] ? loaded.diagrams[0].id : null
+              };
+              occludeMode = false;
+              zoomLevel = 1;
+              renderAll();
+            };
+          } else {
+            btn.disabled = true;
+            btn.innerHTML = `
+              <span class="nav-title">${escapeHtml(exp.label)}</span>
+              <span class="nav-meta"><span>Pendent (${exp.id}_visual.js)</span></span>
+            `;
+          }
+          nav.appendChild(btn);
+        });
+
+        // Extra modules if any custom id
+        modules.filter(m => !EXPECTED_MODULES.some(e => e.id === m.id)).forEach(loaded => {
+          const btn = document.createElement("button");
+          btn.className = "nav-item" + (currentView.type === "module" && currentView.moduleId === loaded.id ? " active" : "");
+          btn.innerHTML = `
+            <span class="nav-title">${escapeHtml(loaded.title)}</span>
+            <span class="nav-meta"><span>${loaded.diagrams.length} SVG · ${loaded.questions.length} preg.</span></span>
+          `;
+          btn.onclick = () => {
+            stopTimer();
+            activeQuiz = null;
+            currentView = { type: "module", moduleId: loaded.id, subtab: "atlas", diagramId: loaded.diagrams[0]?.id || null };
+            renderAll();
+          };
+          nav.appendChild(btn);
+        });
+
+        const gBtn = document.getElementById("nav-global-quiz");
+        gBtn.className = "nav-item" + (currentView.type === "global-quiz" ? " active" : "");
+        gBtn.disabled = allQuestions.length === 0;
+        gBtn.onclick = () => {
+          stopTimer();
+          activeQuiz = null;
+          currentView = { type: "global-quiz" };
+          renderAll();
+        };
+
+        const dBtn = document.getElementById("nav-dashboard");
+        dBtn.className = "nav-item" + (currentView.type === "dashboard" ? " active" : "");
+        dBtn.onclick = () => {
+          stopTimer();
+          activeQuiz = null;
+          currentView = { type: "dashboard" };
+          renderAll();
+        };
+
+        updateSidebarStats();
+      }
+
+      function renderAll() {
+        renderSidebar();
+        const main = document.getElementById("main-view");
+        if (currentView.type === "empty") {
+          renderEmpty(main);
+        } else if (currentView.type === "module") {
+          renderModule(main);
+        } else if (currentView.type === "global-quiz") {
+          renderGlobalQuiz(main);
+        } else if (currentView.type === "dashboard") {
+          renderDashboard(main);
+        }
+      }
+
+      function renderEmpty(container) {
+        container.innerHTML = `
+          <div class="card empty-hero">
+            <h2>Motor carregat correctament!</h2>
+            <p style="max-width:620px;margin:10px auto;color:var(--text-muted);">
+              L'aplicació <span class="code-inline">index.html</span> funciona sense errors. Encara no s'ha detectat cap mòdul (<span class="code-inline">mod1_visual.js</span> … <span class="code-inline">mod5_visual.js</span>) dins d'aquesta carpeta.
+            </p>
+            <div style="text-align:left;max-width:560px;margin:20px auto;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:16px;font-size:0.9rem;">
+              <strong>Següent pas (2 minuts):</strong>
+              <ol style="margin:8px 0 0;padding-left:20px;">
+                <li>Obre un xat nou amb el quadern <em>(ESTUDI) Sistemes de Fabricació</em> vinculat.</li>
+                <li>Enganxa el prompt «Pilot Automàtic» del <strong>Mòdul 1</strong>.</li>
+                <li>Desa <span class="code-inline">mod1_visual.js</span> i <span class="code-inline">mod1_q1.js</span>…<span class="code-inline">mod1_q4.js</span> en aquesta mateixa carpeta.</li>
+                <li>Prem <strong>F5</strong> (recarregar) i ja podràs estudiar i fer simulacres.</li>
+              </ol>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderModule(container) {
+        const mod = modules.find(m => m.id === currentView.moduleId);
+        if (!mod) return renderEmpty(container);
+
+        container.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h2>${escapeHtml(mod.title)}</h2>
+              <span class="topics-badge">${escapeHtml(mod.topics || mod.id.toUpperCase())}</span>
+            </div>
+            <div class="tabs">
+              <button class="tab-btn ${currentView.subtab === "atlas" ? "active" : ""}" id="tab-atlas">
+                Atles Visual (${mod.diagrams.length})
+              </button>
+              <button class="tab-btn ${currentView.subtab === "quiz" ? "active" : ""}" id="tab-quiz">
+                Simulador de Tests (${mod.questions.length})
+              </button>
+            </div>
+          </div>
+          <div id="module-body"></div>
+        `;
+
+        document.getElementById("tab-atlas").onclick = () => {
+          stopTimer();
+          activeQuiz = null;
+          currentView.subtab = "atlas";
+          renderModule(container);
+        };
+        document.getElementById("tab-quiz").onclick = () => {
+          currentView.subtab = "quiz";
+          renderModule(container);
+        };
+
+        const body = document.getElementById("module-body");
+        if (currentView.subtab === "atlas") {
+          renderAtlas(body, mod);
+        } else {
+          renderQuizArea(body, mod.questions, mod.title, mod.id);
+        }
+      }
+
+      function renderAtlas(container, mod) {
+        if (!mod.diagrams.length) {
+          container.innerHTML = `<div class="card">Aquest mòdul encara no té <span class="code-inline">${escapeHtml(mod.id)}_visual.js</span> carregat. Afegeix-lo a la carpeta i prem F5.</div>`;
+          return;
+        }
+        let diag = mod.diagrams.find(d => d.id === currentView.diagramId) || mod.diagrams[0];
+        currentView.diagramId = diag.id;
+        const sem = state.semaphore[diag.id] || "";
+
+        const pillsHtml = mod.diagrams.map((d, i) => {
+          const dSem = state.semaphore[d.id] || "";
+          return `
+            <button class="diagram-pill ${d.id === diag.id ? "active" : ""}" data-did="${escapeHtml(d.id)}">
+              <span class="dot ${dSem}"></span>
+              <span>${i + 1}. ${escapeHtml(d.title)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const trapsHtml = (diag.examTraps || []).map(t => `
+          <div class="trap-item">
+            <div class="trap-q">Trampa: ${escapeHtml(t.trap)}</div>
+            <div class="trap-a">Realitat física: ${escapeHtml(t.reality)}</div>
+          </div>
+        `).join("");
+
+        const kpHtml = (diag.keyPoints || []).map(k => `<li>${escapeHtml(k)}</li>`).join("");
+
+        container.innerHTML = `
+          <div class="diagram-pills">${pillsHtml}</div>
+          <div class="card">
+            <div class="stage-toolbar">
+              <div>
+                <h3 style="margin:0;font-size:1.1rem;">${escapeHtml(diag.title)}</h3>
+                <div style="font-size:0.86rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(diag.subtitle || "")}</div>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-recall ${occludeMode ? "active" : ""}" id="btn-toggle-occlude">
+                  ${occludeMode ? "Sortir d'Active Recall" : "MODE ACTIVE RECALL (Amagar etiquetes)"}
+                </button>
+                <button class="btn btn-sm" id="btn-zoom-out">−</button>
+                <button class="btn btn-sm" id="btn-zoom-reset">${Math.round(zoomLevel * 100)}%</button>
+                <button class="btn btn-sm" id="btn-zoom-in">+</button>
+              </div>
+            </div>
+
+            <div class="svg-viewport ${occludeMode ? "occlude-active" : ""}" id="svg-viewport">
+              <div class="svg-inner" id="svg-inner" style="transform:scale(${zoomLevel});">
+                ${diag.svg || "<p>SVG no disponible</p>"}
+              </div>
+            </div>
+
+            <div class="recall-hint ${occludeMode ? "visible" : ""}">
+              <strong>Mode Active Recall actiu:</strong> intenta dir de memòria cada etiqueta tapada i <strong>clica a sobre</strong> de qualsevol bloc difuminat per revelar-lo individualment.
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">Estat al semàfor (repetició espaciada):</div>
+              <div class="toolbar-group">
+                <button class="sem-btn red ${sem === "red" ? "active" : ""}" data-sem="red">ROJO (Fallat / Dubte)</button>
+                <button class="sem-btn yellow ${sem === "yellow" ? "active" : ""}" data-sem="yellow">GROC (En procés)</button>
+                <button class="sem-btn green ${sem === "green" ? "active" : ""}" data-sem="green">VERD (Dominat)</button>
+              </div>
+            </div>
+
+            ${kpHtml ? `<div style="margin-top:16px;"><strong>Punts físics clau:</strong><ul class="keypoints-list">${kpHtml}</ul></div>` : ""}
+
+            ${trapsHtml ? `
+              <details class="traps-box">
+                <summary>Trampes d'examen d'aquest diagrama (${diag.examTraps.length}) — Clica per comprovar</summary>
+                ${trapsHtml}
+              </details>
+            ` : ""}
+          </div>
+        `;
+
+        // Wire diagram switcher
+        container.querySelectorAll(".diagram-pill").forEach(btn => {
+          btn.onclick = () => {
+            currentView.diagramId = btn.dataset.did;
+            zoomLevel = 1;
+            renderAtlas(container, mod);
+          };
+        });
+
+        // Wire occlusion toggle & individual reveal
+        document.getElementById("btn-toggle-occlude").onclick = () => {
+          occludeMode = !occludeMode;
+          renderAtlas(container, mod);
+        };
+
+        const viewport = document.getElementById("svg-viewport");
+        viewport.querySelectorAll(".occlude-label").forEach(el => {
+          el.addEventListener("click", (e) => {
+            if (!occludeMode) return;
+            e.stopPropagation();
+            el.classList.toggle("revealed");
+          });
+        });
+
+        // Zoom
+        document.getElementById("btn-zoom-in").onclick = () => {
+          zoomLevel = Math.min(2, +(zoomLevel + 0.15).toFixed(2));
+          document.getElementById("svg-inner").style.transform = `scale(${zoomLevel})`;
+          document.getElementById("btn-zoom-reset").textContent = Math.round(zoomLevel * 100) + "%";
+        };
+        document.getElementById("btn-zoom-out").onclick = () => {
+          zoomLevel = Math.max(0.6, +(zoomLevel - 0.15).toFixed(2));
+          document.getElementById("svg-inner").style.transform = `scale(${zoomLevel})`;
+          document.getElementById("btn-zoom-reset").textContent = Math.round(zoomLevel * 100) + "%";
+        };
+        document.getElementById("btn-zoom-reset").onclick = () => {
+          zoomLevel = 1;
+          document.getElementById("svg-inner").style.transform = "scale(1)";
+          document.getElementById("btn-zoom-reset").textContent = "100%";
+        };
+
+        // Semaphore
+        container.querySelectorAll(".sem-btn").forEach(btn => {
+          btn.onclick = () => {
+            const val = btn.dataset.sem;
+            if (state.semaphore[diag.id] === val) {
+              delete state.semaphore[diag.id];
+            } else {
+              state.semaphore[diag.id] = val;
+            }
+            saveState();
+            renderAtlas(container, mod);
+          };
+        });
+      }
+
+      function renderGlobalQuiz(container) {
+        container.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h2>Simulacre Final Global ETSEIB</h2>
+              <span class="topics-badge">Barreja tots els mòduls carregats (${allQuestions.length} preguntes disponibles)</span>
+            </div>
+          </div>
+          <div id="global-quiz-body"></div>
+        `;
+        renderQuizArea(document.getElementById("global-quiz-body"), allQuestions, "Simulacre Final Global", "global");
+      }
+
+      function renderQuizArea(container, pool, title, scopeKey) {
+        if (!pool.length) {
+          container.innerHTML = `<div class="card">Encara no hi ha preguntes carregades per a aquest bloc. Afegeix <span class="code-inline">${escapeHtml(scopeKey)}_q1.js</span> a la carpeta i prem F5.</div>`;
+          return;
+        }
+
+        if (activeQuiz && activeQuiz.scopeKey === scopeKey) {
+          if (activeQuiz.finished) {
+            return renderQuizResults(container);
+          }
+          return renderActiveQuiz(container);
+        }
+
+        const subtopics = Array.from(new Set(pool.map(q => q.subtopic))).sort();
+        const unseenCount = pool.filter(q => !state.seen[q.id]).length;
+        const failedCount = pool.filter(q => state.failed[q.id]).length;
+
+        container.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;">Configurar tanda — ${escapeHtml(title)}</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:-6px;">
+              Puntuació ETSEIB sobre 6 punts: <strong>+6/N</strong> encert, <strong>−2/N</strong> error (penalització −1/3), <strong>0</strong> en blanc.
+            </p>
+            <div class="quiz-config-grid">
+              <div class="field">
+                <label>Nombre de preguntes</label>
+                <select id="cfg-count">
+                  <option value="10">10 preguntes (ràpid)</option>
+                  <option value="20" selected>20 preguntes (format Examen Final)</option>
+                  <option value="25">25 preguntes (tanda completa)</option>
+                  <option value="all">Totes les disponibles (${pool.length})</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Filtre intel·ligent</label>
+                <select id="cfg-filter">
+                  <option value="unseen_first">Prioritzar no vistes (${unseenCount} pendents)</option>
+                  <option value="random">Totes aleatòries (${pool.length})</option>
+                  <option value="failed" ${failedCount === 0 ? "disabled" : ""}>Només fallades (${failedCount})</option>
+                  <option value="visual">Només preguntes visuals (${pool.filter(q => q.type === "visual" || q.diagramRef).length})</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Subtema</label>
+                <select id="cfg-subtopic">
+                  <option value="all">Tots els subtemes</option>
+                  ${subtopics.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-start-quiz">Arrencar Simulador</button>
+          </div>
+        `;
+
+        document.getElementById("btn-start-quiz").onclick = () => {
+          const countVal = document.getElementById("cfg-count").value;
+          const filterVal = document.getElementById("cfg-filter").value;
+          const subVal = document.getElementById("cfg-subtopic").value;
+
+          let filtered = subVal === "all" ? [...pool] : pool.filter(q => q.subtopic === subVal);
+
+          if (filterVal === "failed") {
+            filtered = filtered.filter(q => state.failed[q.id]);
+          } else if (filterVal === "visual") {
+            filtered = filtered.filter(q => q.type === "visual" || q.diagramRef);
+          }
+
+          if (!filtered.length) {
+            alert("No hi ha preguntes amb aquesta combinació de filtres.");
+            return;
+          }
+
+          let selected = [];
+          if (filterVal === "unseen_first") {
+            const unseen = shuffle(filtered.filter(q => !state.seen[q.id]));
+            const seen = shuffle(filtered.filter(q => state.seen[q.id]));
+            selected = unseen.concat(seen);
+          } else {
+            selected = shuffle(filtered);
+          }
+
+          const limit = countVal === "all" ? selected.length : Math.min(parseInt(countVal, 10), selected.length);
+          startQuiz(container, selected.slice(0, limit), title, scopeKey);
+        };
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function startQuiz(container, questions, title, scopeKey) {
+        stopTimer();
+        activeQuiz = {
+          scopeKey,
+          title,
+          questions,
+          answers: new Array(questions.length).fill(null), // null = en blanc, 0..3 = opció
+          currentIndex: 0,
+          seconds: 0,
+          finished: false
+        };
+        quizTimerInterval = setInterval(() => {
+          if (activeQuiz && !activeQuiz.finished) {
+            activeQuiz.seconds++;
+            const el = document.getElementById("quiz-timer");
+            if (el) el.textContent = formatTime(activeQuiz.seconds);
+          }
+        }, 1000);
+        renderActiveQuiz(container);
+      }
+
+      function stopTimer() {
+        if (quizTimerInterval) {
+          clearInterval(quizTimerInterval);
+          quizTimerInterval = null;
+        }
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function renderActiveQuiz(container) {
+        const q = activeQuiz.questions[activeQuiz.currentIndex];
+        const total = activeQuiz.questions.length;
+        const chosen = activeQuiz.answers[activeQuiz.currentIndex];
+        const letters = ["A", "B", "C", "D"];
+
+        const diag = q.diagramRef ? diagramMap[q.diagramRef] : null;
+        const diagHtml = diag ? `
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#5b21b6;margin-bottom:6px;">
+              Diagrama de referència (etiquetes ocultes automàticament):
+            </div>
+            <div class="svg-viewport occlude-active" style="min-height:180px;padding:10px;">
+              <div class="svg-inner">${diag.svg}</div>
+            </div>
+          </div>
+        ` : "";
+
+        const dotsHtml = activeQuiz.questions.map((_, i) => {
+          const ans = activeQuiz.answers[i];
+          const cls = (i === activeQuiz.currentIndex ? "current " : "") + (ans !== null ? "answered" : "blank");
+          return `<button class="q-dot ${cls}" data-idx="${i}">${i + 1}</button>`;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="quiz-header-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>Pregunta ${activeQuiz.currentIndex + 1} / ${total}</strong>
+                <span class="q-type-tag ${escapeHtml(q.type)}">${escapeHtml(q.type)}</span>
+                <span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(q.subtopic)}</span>
+              </div>
+              <div class="timer-badge" id="quiz-timer">${formatTime(activeQuiz.seconds)}</div>
+            </div>
+
+            ${diagHtml}
+
+            <div class="q-stem">${escapeHtml(q.stem)}</div>
+
+            <div class="options-list">
+              ${q.options.map((opt, idx) => `
+                <button class="option-btn ${chosen === idx ? "selected" : ""}" data-opt="${idx}">
+                  <span class="option-letter">${letters[idx] || idx + 1}.</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <button class="btn btn-sm" id="btn-blank" style="${chosen === null ? "border-color:#64748b;background:#f1f5f9;" : ""}">
+                Deixar en blanc (0 punts)
+              </button>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" id="btn-prev" ${activeQuiz.currentIndex === 0 ? "disabled" : ""}>← Anterior</button>
+                ${activeQuiz.currentIndex < total - 1
+                  ? `<button class="btn btn-primary" id="btn-next">Següent →</button>`
+                  : `<button class="btn btn-primary" id="btn-finish" style="background:var(--green);border-color:var(--green);">Finalitzar i Corregir</button>`
+                }
+              </div>
+            </div>
+
+            <div class="quiz-nav-dots">${dotsHtml}</div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+              <button class="btn btn-sm" id="btn-cancel-quiz">Abandonar test</button>
+              <button class="btn btn-sm btn-primary" id="btn-finish-top">Corregir ara</button>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll(".option-btn").forEach(btn => {
+          btn.onclick = () => {
+            activeQuiz.answers[activeQuiz.currentIndex] = parseInt(btn.dataset.opt, 10);
+            renderActiveQuiz(container);
+          };
+        });
+
+        document.getElementById("btn-blank").onclick = () => {
+          activeQuiz.answers[activeQuiz.currentIndex] = null;
+          renderActiveQuiz(container);
+        };
+
+        document.getElementById("btn-prev").onclick = () => {
+          if (activeQuiz.currentIndex > 0) {
+            activeQuiz.currentIndex--;
+            renderActiveQuiz(container);
+          }
+        };
+
+        const nextBtn = document.getElementById("btn-next");
+        if (nextBtn) {
+          nextBtn.onclick = () => {
+            activeQuiz.currentIndex++;
+            renderActiveQuiz(container);
+          };
+        }
+
+        const finishHandler = () => {
+          const unanswered = activeQuiz.answers.filter(a => a === null).length;
+          if (unanswered > 0 && !confirm(`Tens ${unanswered} preguntes en blanc (0 punts). Vols corregir el test ara?`)) {
+            return;
+          }
+          finishQuiz(container);
+        };
+
+        const finBtn = document.getElementById("btn-finish");
+        if (finBtn) finBtn.onclick = finishHandler;
+        document.getElementById("btn-finish-top").onclick = finishHandler;
+
+        document.getElementById("btn-cancel-quiz").onclick = () => {
+          stopTimer();
+          activeQuiz = null;
+          renderAll();
+        };
+
+        container.querySelectorAll(".q-dot").forEach(dot => {
+          dot.onclick = () => {
+            activeQuiz.currentIndex = parseInt(dot.dataset.idx, 10);
+            renderActiveQuiz(container);
+          };
+        });
+      }
+
+      function finishQuiz(container) {
+        stopTimer();
+        activeQuiz.finished = true;
+
+        activeQuiz.questions.forEach((q, i) => {
+          const ans = activeQuiz.answers[i];
+          state.seen[q.id] = true;
+          if (ans === q.correctIndex) {
+            delete state.failed[q.id];
+          } else if (ans !== null) {
+            state.failed[q.id] = true;
+          }
+        });
+        saveState();
+        renderQuizResults(container);
+      }
+
+      function renderQuizResults(container, onlyErrors = false) {
+        const qs = activeQuiz.questions;
+        const N = qs.length;
+        const valOk = 6 / N;
+        const valErr = 2 / N;
+
+        let ok = 0, err = 0, blk = 0;
+        qs.forEach((q, i) => {
+          const a = activeQuiz.answers[i];
+          if (a === null) blk++;
+          else if (a === q.correctIndex) ok++;
+          else err++;
+        });
+
+        const rawScore = ok * valOk - err * valErr;
+        const finalScore = Math.max(0, rawScore);
+        const letters = ["A", "B", "C", "D"];
+
+        const itemsHtml = qs.map((q, i) => {
+          const a = activeQuiz.answers[i];
+          const status = a === null ? "blk" : (a === q.correctIndex ? "ok" : "err");
+          if (onlyErrors && status === "ok") return "";
+          const badge = status === "ok" ? "ENCERT" : (status === "err" ? "ERROR (−" + valErr.toFixed(2) + ")" : "EN BLANC (0)");
+
+          return `
+            <div class="review-item ${status}">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.8rem;margin-bottom:6px;">
+                <strong>#${i + 1} · ${escapeHtml(q.subtopic)}</strong>
+                <span style="font-weight:800;color:${status === "ok" ? "var(--green)" : status === "err" ? "var(--red)" : "#64748b"};">${badge}</span>
+              </div>
+              <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(q.stem)}</div>
+              <div style="font-size:0.88rem;">
+                <div>La teva resposta: <strong>${a === null ? "En blanc" : letters[a] + ". " + escapeHtml(q.options[a])}</strong></div>
+                <div style="color:var(--green);">Resposta correcta: <strong>${letters[q.correctIndex]}. ${escapeHtml(q.options[q.correctIndex])}</strong></div>
+              </div>
+              <div class="review-exp">
+                <strong>Física i trampa d'examen:</strong> ${escapeHtml(q.explanation || "Sense explicació addicional.")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;">Resultats — ${escapeHtml(activeQuiz.title)}</h3>
+            <div class="score-banner">
+              <div class="score-box main-score">
+                <span class="val">${finalScore.toFixed(2)} / 6,00</span>
+                <span class="lbl">Nota ETSEIB (${((finalScore / 6) * 10).toFixed(1)}/10)</span>
+              </div>
+              <div class="score-box">
+                <span class="val" style="color:var(--green);">${ok}</span>
+                <span class="lbl">Encerts (+${valOk.toFixed(2)})</span>
+              </div>
+              <div class="score-box">
+                <span class="val" style="color:var(--red);">${err}</span>
+                <span class="lbl">Errors (−${valErr.toFixed(2)})</span>
+              </div>
+              <div class="score-box">
+                <span class="val" style="color:#64748b;">${blk}</span>
+                <span class="lbl">En blanc (0)</span>
+              </div>
+              <div class="score-box">
+                <span class="val">${formatTime(activeQuiz.seconds)}</span>
+                <span class="lbl">Temps</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+              <button class="btn btn-primary" id="btn-new-quiz">Configurar nova tanda</button>
+              <button class="btn" id="btn-toggle-err">${onlyErrors ? "Mostrar totes les preguntes" : "Mostrar només errors i en blanc"}</button>
+            </div>
+
+            ${itemsHtml || "<p>Cap error ni pregunta en blanc! Excel·lent.</p>"}
+          </div>
+        `;
+
+        document.getElementById("btn-new-quiz").onclick = () => {
+          activeQuiz = null;
+          renderAll();
+        };
+        document.getElementById("btn-toggle-err").onclick = () => {
+          renderQuizResults(container, !onlyErrors);
+        };
+      }
+
+      function renderDashboard(container) {
+        const allDiags = Object.values(diagramMap);
+        const reds = allDiags.filter(d => state.semaphore[d.id] === "red");
+        const yellows = allDiags.filter(d => state.semaphore[d.id] === "yellow");
+        const greens = allDiags.filter(d => state.semaphore[d.id] === "green");
+        const failedQs = allQuestions.filter(q => state.failed[q.id]);
+
+        const renderGroup = (title, list, color) => `
+          <div class="card">
+            <h3 style="margin-top:0;display:flex;align-items:center;gap:8px;">
+              <span class="dot ${color}" style="width:12px;height:12px;"></span>
+              ${title} (${list.length})
+            </h3>
+            ${list.length ? `
+              <div class="sem-grid">
+                ${list.map(d => `
+                  <div class="sem-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.88rem;">${escapeHtml(d.title)}</div>
+                      <div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(d.moduleTitle)}</div>
+                    </div>
+                    <button class="btn btn-sm" data-open-mod="${escapeHtml(d.moduleId)}" data-open-diag="${escapeHtml(d.id)}">Repassar</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<p style="font-size:0.86rem;color:var(--text-muted);margin:0;">Cap diagrama en aquest estat.</p>`}
+          </div>
+        `;
+
+        container.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h2>Semàfor i Banc d'Errors</h2>
+              <span class="topics-badge">Repàs quirúrgic de repetició espaciada</span>
+            </div>
+            <button class="btn btn-danger" id="btn-quiz-errors" ${failedQs.length === 0 ? "disabled" : ""}>
+              Fer test només d'errors (${failedQs.length})
+            </button>
+          </div>
+          ${renderGroup("Semàfor ROJO — Prioritat màxima", reds, "red")}
+          ${renderGroup("Semàfor GROC — Consolidar (+2 dies)", yellows, "yellow")}
+          ${renderGroup("Semàfor VERD — Dominat", greens, "green")}
+        `;
+
+        container.querySelectorAll("[data-open-diag]").forEach(btn => {
+          btn.onclick = () => {
+            currentView = {
+              type: "module",
+              moduleId: btn.dataset.openMod,
+              subtab: "atlas",
+              diagramId: btn.dataset.openDiag
+            };
+            occludeMode = true;
+            renderAll();
+          };
+        });
+
+        document.getElementById("btn-quiz-errors").onclick = () => {
+          currentView = { type: "global-quiz" };
+          renderAll();
+          const target = document.getElementById("global-quiz-body");
+          startQuiz(target, shuffle(failedQs).slice(0, 25), "Repàs del Banc d'Errors", "global");
+        };
+      }
+
+      // Export / Import / Reset
+      function bindFooterActions() {
+        document.getElementById("btn-export-progress").onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "progres_sf_atlas.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        document.getElementById("btn-import-progress").onclick = () => {
+          document.getElementById("import-file-input").click();
+        };
+
+        document.getElementById("import-file-input").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              state = {
+                semaphore: parsed.semaphore || {},
+                seen: parsed.seen || {},
+                failed: parsed.failed || {}
+              };
+              saveState();
+              renderAll();
+              alert("Progrés importat correctament.");
+            } catch (err) {
+              alert("Fitxer JSON no vàlid.");
+            }
+          };
+          reader.readAsText(file);
+        };
+
+        document.getElementById("btn-reset-progress").onclick = () => {
+          if (confirm("Segur que vols esborrar tot el semàfor, historial de vistes i banc d'errors?")) {
+            state = { semaphore: {}, seen: {}, failed: {} };
+            saveState();
+            renderAll();
+          }
+        };
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        initData();
+        bindFooterActions();
+        if (modules.length > 0) {
+          currentView = {
+            type: "module",
+            moduleId: modules[0].id,
+            subtab: modules[0].diagrams.length > 0 ? "atlas" : "quiz",
+            diagramId: modules[0].diagrams[0] ? modules[0].diagrams[0].id : null
+          };
+        } else {
+          currentView = { type: "empty" };
+        }
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

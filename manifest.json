@@ -1,0 +1,13 @@
+{
+  "project": "Atles interactiu de Sistemes de Fabricació",
+  "entry": "index.html",
+  "modules": [
+    {"id":"mod1","visual":"mod1_visual.js","questionFiles":["mod1_q1.js","mod1_q2.js","mod1_q3.js","mod1_q4.js"],"questions":100,"diagrams":6},
+    {"id":"mod2","visual":"mod2_visual.js","questionFiles":["mod2_q1.js","mod2_q2.js","mod2_q3.js","mod2_q4.js"],"questions":100,"diagrams":6},
+    {"id":"mod3","visual":"mod3_visual.js","questionFiles":["mod3_q1.js","mod3_q2.js","mod3_q3.js","mod3_q4.js"],"questions":100,"diagrams":6},
+    {"id":"mod4","visual":"mod4_visual.js","questionFiles":["mod4_q1.js","mod4_q2.js","mod4_q3.js","mod4_q4.js"],"questions":100,"diagrams":5},
+    {"id":"mod5","visual":"mod5_visual.js","questionFiles":["mod5_q1.js","mod5_q2.js","mod5_q3.js","mod5_q4.js"],"questions":100,"diagrams":6}
+  ],
+  "totals": {"modules":5,"javascriptFiles":25,"totalFilesWithIndex":26,"questions":500,"diagrams":29},
+  "deployment": {"entryFileAtRepositoryRoot":true,"usesRelativeScriptPaths":true,"nojekyll":true}
+}
